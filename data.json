@@ -1,0 +1,346 @@
+{
+  "updated": "2026-12-13",
+  "query": "探索性适配估分，按业务40、本地远程30、追踪恢复20、维护许可10。20个候选至少有一处一手机制资料，但不是完整审计：未知项暂按保守扣分，不能解释为功能不存在或声称排名稳定；各项对业务的适配均未实际试跑验证。",
+  "projects": [
+    {
+      "rank": 1,
+      "name": "FlowiseAI/Flowise",
+      "url": "https://github.com/FlowiseAI/Flowise",
+      "status": "一手资料可见；整体未实测",
+      "summary": "可视化 Agentflow、人工反馈与 checkpoint；许可证及部分企业能力需逐项核验。 局限：checkpoint 恢复不保证外部副作用幂等；官方 evaluations 页面写明仅 Cloud / Enterprise。",
+      "version": "Agentflow V2（官方文档；未锁定安装版本）",
+      "scores": {
+        "business": 34,
+        "local_remote": 24,
+        "recovery": 18,
+        "maintenance": 5
+      },
+      "diagram": "脱敏证据 → Agentflow 调度 → 多节点处理 → Human Input 审核 → Loop 返工或提交",
+      "evidence_url": "https://docs.flowiseai.com/using-flowise/agentflowv2",
+      "command": "Node v18.15 或 v20+：在隔离环境参考官方安装说明运行 Flowise；打开 http://localhost:3000。再参考官方人审示例配置输入和模型，只有服务启动不能证明闭环。 官方步骤：https://docs.flowiseai.com/getting-started"
+    },
+    {
+      "rank": 2,
+      "name": "langflow-ai/langflow",
+      "url": "https://github.com/langflow-ai/langflow",
+      "status": "一手资料可见；整体未实测",
+      "summary": "可视化流程、本地模型与 trace 有明确文档；恢复能力未充分核验。 局限：Traces 依据 next 文档，稳定版本应另核；安装成功不代表远程调用或恢复通过。",
+      "version": "文档 1.11.0（Ollama）；安装版本未锁定",
+      "scores": {
+        "business": 31,
+        "local_remote": 24,
+        "recovery": 13,
+        "maintenance": 8
+      },
+      "diagram": "脱敏证据 → 组件流 → 本地 Ollama 或远程模型 → 生成案例 → Trace 检查",
+      "evidence_url": "https://docs.langflow.org/1.11.0/bundles-ollama",
+      "command": "创建 uv 虚拟环境并激活，uv pip install langflow；设 LANGFLOW_AUTO_LOGIN=false 和 LANGFLOW_SUPERUSER_PASSWORD；uv run langflow run；打开 http://127.0.0.1:7860。随后按 Quickstart 配置 Ollama 测样本。 官方步骤：https://docs.langflow.org/getting-started-installation/"
+    },
+    {
+      "rank": 3,
+      "name": "langgenius/dify",
+      "url": "https://github.com/langgenius/dify",
+      "status": "一手资料可见；整体未实测",
+      "summary": "可自托管的可视化工作台、Human Input 人工表单与按决策分支；本轮未核验跨故障恢复及幂等。 局限：Human Input 的人工继续不等同断电恢复；Dify 自有许可证请自行核实商用用途。",
+      "version": "Human Input 官方文章注明 v1.13.0；本轮未测试安装版本",
+      "scores": {
+        "business": 33,
+        "local_remote": 22,
+        "recovery": 15,
+        "maintenance": 5
+      },
+      "diagram": "脱敏案例 → Workflow 节点 → 人工输入表单 → 决策分支 → 结果",
+      "evidence_url": "https://dify.ai/blog/the-human-input-node-bringing-human-judgment-into-automated-workflows",
+      "command": "按仓库官方自托管文档安装 Dify；在工作流中输入脱敏案例，加入 LLM 与 Human Input 节点，测试批准和退回的分支。 官方步骤：https://github.com/langgenius/dify"
+    },
+    {
+      "rank": 4,
+      "name": "langchain-ai/langgraph",
+      "url": "https://github.com/langchain-ai/langgraph",
+      "status": "一手资料可见；整体未实测",
+      "summary": "人工中断、节点状态与恢复明确；框架需自己开发客户端、模型适配和业务流程。 局限：从中断节点开头重跑，副作用可能重复；示例 MemorySaver 不能自行证明重启后跨进程持久性。",
+      "version": "官方 JS 文档（未锁定包版本）",
+      "scores": {
+        "business": 27,
+        "local_remote": 20,
+        "recovery": 18,
+        "maintenance": 8
+      },
+      "diagram": "脱敏证据 → 图节点（state）→ 草稿 → interrupt 人审 → checkpoint 恢复",
+      "evidence_url": "https://docs.langchain.com/oss/javascript/langgraph/thinking-in-langgraph",
+      "command": "打开官方 Thinking in LangGraph 完整示例，按其中依赖与代码启动；将示例邮件替换为脱敏案例输入，执行到 humanReview，记录 thread_id 后恢复。 官方步骤：https://docs.langchain.com/oss/javascript/langgraph/thinking-in-langgraph"
+    },
+    {
+      "rank": 5,
+      "name": "simstudioai/sim",
+      "url": "https://github.com/simstudioai/sim",
+      "status": "一手资料可见；整体未实测",
+      "summary": "工作区可视化模块，官方文档说 Agent 模块可用云与本地 Ollama，输出 token、模型、耗时、成本；恢复行为尚未验证。 局限：Sim Cloud 的 Auto 才有官方描述的自动选型与回退，不要将云端默认能力套给自托管；模型/工具调用可能收费。",
+      "version": "HEAD e5d924cfa697a32cdd27ab006b1923877afa5528；文档未固定版本",
+      "scores": {
+        "business": 30,
+        "local_remote": 23,
+        "recovery": 10,
+        "maintenance": 8
+      },
+      "diagram": "案例文本 → Start → Agent（本地或云模型）→ 结构化结果 → 运行记录",
+      "evidence_url": "https://docs.sim.ai/workflows/blocks/agent",
+      "command": "参照官方 research-agent 教程创建一个 workflow，将示例研究问题换成脱敏案例，并将 Agent 输出设置为 evidence / risk / unknown 字段，在测试结果中核对输出与模型。 官方步骤：https://docs.sim.ai/getting-started/research-agent"
+    },
+    {
+      "rank": 6,
+      "name": "n8n-io/n8n",
+      "url": "https://github.com/n8n-io/n8n",
+      "status": "一手资料可见；整体未实测",
+      "summary": "流程与执行记录较强；业务工作流需自行构建，多智能体交接和本地模型的本次证据仍不足。 局限：重试原始或当前流程不等于从断点继续；n8n 采用 fair-code 许可，商用限制需看许可。",
+      "version": "GitHub master 分支（未锁定提交）",
+      "scores": {
+        "business": 30,
+        "local_remote": 21,
+        "recovery": 14,
+        "maintenance": 5
+      },
+      "diagram": "脱敏证据 → 工作流节点 → 模型处理 → 人工检查 → 执行记录／失败重试",
+      "evidence_url": "https://docs.n8n.io/workflows/executions/all-executions/",
+      "command": "参考官方安装文档使用 Docker 或 npm 启动，创建一个接收脱敏文本并输出检查项的流程，保存执行数据，故意失败后打开 Executions → Retry；再次核对产物数。 官方步骤：https://docs.n8n.io/hosting/installation/"
+    },
+    {
+      "rank": 7,
+      "name": "crewAIInc/crewAI",
+      "url": "https://github.com/crewAIInc/crewAI",
+      "status": "一手资料可见；整体未实测",
+      "summary": "代码级 Flow 状态、SQLite 持久化和待人反馈恢复；需要自己构建界面及模型适配。 局限：SQLite 保存状态不保证下游外部副作用幂等；模型适配与界面配置未实测。",
+      "version": "HEAD a3bed5bab0c9905644b5e0bd63b1ab06cf0bb150；引文 v1.15.0，代码与文档版本一致性未核验",
+      "scores": {
+        "business": 29,
+        "local_remote": 17,
+        "recovery": 16,
+        "maintenance": 8
+      },
+      "diagram": "脱敏案例 → Flow 角色任务 → 保存 state 至 SQLite → 人工反馈 → resume",
+      "evidence_url": "https://github.com/crewAIInc/crewAI/blob/main/lib/crewai/src/crewai/flow/persistence/sqlite.py",
+      "command": "按官方 v1.15.0 架构文档创建 Flow；参照 SQLiteFlowPersistence 实例，将脱敏案例输出放进 state，模拟 human feedback 并 resume 后比较输出。 官方步骤：https://github.com/crewAIInc/crewAI/blob/main/docs/v1.15.0/en/concepts/production-architecture.mdx"
+    },
+    {
+      "rank": 8,
+      "name": "microsoft/autogen",
+      "url": "https://github.com/microsoft/autogen",
+      "status": "一手资料可见；整体未实测",
+      "summary": "RoundRobinGroupChat 轮流协作、团队状态可序列化；本地/云接入及端到端恢复仍需逐项试验。 局限：示例依赖模型凭证；存储状态不自动防止外部工具重复执行；许可要查看各子项目。",
+      "version": "HEAD 8390985108cb1e3881f5f7297765758d8ad2540c（ls-remote 2026-12-13）；示例为 stable 文档，未证实与此 commit 一致",
+      "scores": {
+        "business": 28,
+        "local_remote": 17,
+        "recovery": 16,
+        "maintenance": 6
+      },
+      "diagram": "脱敏案例 → RoundRobinGroupChat → 生成者 → 评论者 → 停止条件；save_state → JSON → load_state",
+      "evidence_url": "https://microsoft.github.io/autogen/stable/user-guide/agentchat-user-guide/tutorial/teams.html",
+      "command": "依照官方安装与 Teams 示例建立 primary / critic 两个角色；把诗歌任务换成脱敏案例检查，观察 run_stream 消息，另按 State 文档执行 save_state / load_state。 官方步骤：https://microsoft.github.io/autogen/stable/user-guide/agentchat-user-guide/tutorial/state.html"
+    },
+    {
+      "rank": 9,
+      "name": "agno-agi/agno",
+      "url": "https://github.com/agno-agi/agno",
+      "status": "一手资料可见；整体未实测",
+      "summary": "团队协作、共享状态和队列式人审继续有官方文档；需要配置数据库和重启持久队列。 局限：官方明确重启持久化要求 durable queue 且并非全部请求适用；telemetry 默认开启，切勿在标识符中放私密数据。",
+      "version": "HEAD e699dd45f12f5f54b4570b9571e353c45611db53（2026-12-13）",
+      "scores": {
+        "business": 27,
+        "local_remote": 17,
+        "recovery": 15,
+        "maintenance": 8
+      },
+      "diagram": "案例 → Team 负责人 → 子 Agent → 共享 state → 人审 continue",
+      "evidence_url": "https://docs.agno.com/state/team/overview",
+      "command": "在隔离环境运行 pip install agno openai sqlalchemy；参照 Team Session State 示例输入脱敏案例，记录 session_id 和不同成员 state，再依据文档测试继续。 官方步骤：https://docs.agno.com/state/team/overview"
+    },
+    {
+      "rank": 10,
+      "name": "Mintplex-Labs/anything-llm",
+      "url": "https://github.com/Mintplex-Labs/anything-llm",
+      "status": "一手资料可见；整体未实测",
+      "summary": "桌面客户端、本地与云提供商清晰；多智能体交接及故障恢复证据尚不足。 局限：模型能手动配置不代表按任务自动路由或多 Agent 协作。云模型的输入会发送至服务提供方。",
+      "version": "Desktop v1.21.0+ 平台要求（文档）；未验证当前安装版本",
+      "scores": {
+        "business": 27,
+        "local_remote": 24,
+        "recovery": 7,
+        "maintenance": 8
+      },
+      "diagram": "脱敏证据 → 本地 Workspace → 选择本地或云模型 → Agent 工具 → 文档问答",
+      "evidence_url": "https://docs.anythingllm.com/setup/llm-configuration/overview",
+      "command": "按官方 macOS 页面选择设备架构下载 DMG，打开应用，新建 Workspace，导入脱敏案例并选择本地模型；提出“提取证据与待验证项”，核对引用。 官方步骤：https://docs.anythingllm.com/installation-desktop/macos"
+    },
+    {
+      "rank": 11,
+      "name": "langbot-app/LangBot",
+      "url": "https://github.com/langbot-app/LangBot",
+      "status": "一手资料可见；整体未实测",
+      "summary": "可视化工作流可调用现有 Agent 并查看执行记录，也能连接多种模型；故障恢复未知。 局限：尚未证明本地与远程模型同任务交接、重启恢复和幂等；模型支持见官方开发说明。",
+      "version": "GitHub main；原始 HEAD 已查询，提交一致性待复核",
+      "scores": {
+        "business": 29,
+        "local_remote": 19,
+        "recovery": 10,
+        "maintenance": 7
+      },
+      "diagram": "案例输入 → 工作流 → Agent 处理器 → 执行记录 → 输出",
+      "evidence_url": "https://langbot.app/docs/en/usage/workflows/",
+      "command": "按照官方 Workflows 教程创建并测试工作流，输入脱敏案例、调用已有 Agent 处理器，检查 Dashboard 的 Workflow execution records。 官方步骤：https://langbot.app/docs/en/usage/workflows/"
+    },
+    {
+      "rank": 12,
+      "name": "deepset-ai/haystack",
+      "url": "https://github.com/deepset-ai/haystack",
+      "status": "一手资料可见；整体未实测",
+      "summary": "组件图、循环、生成器与验证器协作及 AgentTool 有文档支持；本地/远程路由和跨重启恢复仍缺完整验证。 局限：同步组件在异步取消后其线程可能仍完成，文档明确副作用仍可能发生。",
+      "version": "GitHub main 分支；未锁定安装包",
+      "scores": {
+        "business": 28,
+        "local_remote": 17,
+        "recovery": 11,
+        "maintenance": 8
+      },
+      "diagram": "脱敏案例 → Pipeline 组件 → AgentTool 专家 → 校验节点 → 不通过则 Loop",
+      "evidence_url": "https://docs.haystack.deepset.ai/docs/pipelines",
+      "command": "依据官方 Agents 页面安装相关依赖并复现最小 Agent；将查询换成脱敏案例，再在 Pipeline 加入校验回环，核对原始引用。 官方步骤：https://docs.haystack.deepset.ai/docs/agents"
+    },
+    {
+      "rank": 13,
+      "name": "openai/openai-agents-python",
+      "url": "https://github.com/openai/openai-agents-python",
+      "status": "一手资料可见；整体未实测",
+      "summary": "官方支持 handoff、模型及工具调用 traces；客户端、模型接入、恢复需自行实现。 局限：默认 tracing 数据处理应先阅读官方隐私配置；跨进程恢复与幂等未验证。",
+      "version": "GitHub main，未固定包版本",
+      "scores": {
+        "business": 25,
+        "local_remote": 17,
+        "recovery": 12,
+        "maintenance": 8
+      },
+      "diagram": "脱敏材料 → 分诊 Agent → handoff → 专家 Agent → Trace 记录",
+      "evidence_url": "https://openai.github.io/openai-agents-python/handoffs/",
+      "command": "在 Python 环境按 SDK 官方 quickstart 安装，参考 handoff 示例建立负责提取和审核的两个 Agent；输入脱敏案例，查看角色交接与 trace。 官方步骤：https://openai.github.io/openai-agents-python/"
+    },
+    {
+      "rank": 14,
+      "name": "activepieces/activepieces",
+      "url": "https://github.com/activepieces/activepieces",
+      "status": "一手资料可见；整体未实测",
+      "summary": "流程可以运行 Agent，平台介绍包含人工批准；版本、接入及恢复需另测。 局限：Human Input piece 是输入触发与回应，不能自动等同暂停审批；AI usage 页面仅 Cloud 和自托管 Enterprise 可用。",
+      "version": "GitHub main；未锁定版本",
+      "scores": {
+        "business": 28,
+        "local_remote": 17,
+        "recovery": 11,
+        "maintenance": 5
+      },
+      "diagram": "Web Form 输入 → Flow → Agent → 输出给用户",
+      "evidence_url": "https://www.activepieces.com/docs/agents",
+      "command": "参照官方 Building Flows 建立 Web Form 触发，加入 Run Agent，输入脱敏案例并返回 Markdown 检查项，确认输出。 官方步骤：https://www.activepieces.com/docs/flows/building-flows"
+    },
+    {
+      "rank": 15,
+      "name": "danny-avila/LibreChat",
+      "url": "https://github.com/danny-avila/LibreChat",
+      "status": "一手资料可见；整体未实测",
+      "summary": "客户端集成 Agent、Ollama 本地端点与多种云端点；协作和恢复能力需实际验证。 局限：多端点可用不意味着按任务自动路由或多 Agent 故障恢复。",
+      "version": "GitHub 默认分支，未锁定提交；本轮 API 因限流未取到版本",
+      "scores": {
+        "business": 25,
+        "local_remote": 23,
+        "recovery": 6,
+        "maintenance": 5
+      },
+      "diagram": "脱敏案例 → LibreChat Agent → Ollama 本地或云端点 → 人工审阅",
+      "evidence_url": "https://www.librechat.ai/docs/configuration/librechat_yaml/ai_endpoints/ollama",
+      "command": "依照官方 Quick Start 启动，再按照 Ollama 页面配置本地端点，在第一条对话输入脱敏案例，检查返回是否引用素材。 官方步骤：https://www.librechat.ai/docs/quick_start/first_chat"
+    },
+    {
+      "rank": 16,
+      "name": "open-webui/open-webui",
+      "url": "https://github.com/open-webui/open-webui",
+      "status": "一手资料可见；整体未实测",
+      "summary": "模型控制台可连接 Ollama 与 OpenAI compatible，自动路由/智能体交接和恢复在本次未充分证实。 局限：手动切模型不是自动按任务路由，也不是多智能体协作；许可证及商业使用限制需核查。",
+      "version": "GitHub main，未固定版本",
+      "scores": {
+        "business": 24,
+        "local_remote": 24,
+        "recovery": 5,
+        "maintenance": 5
+      },
+      "diagram": "输入脱敏案例 → Open WebUI 选择模型 → 本地 Ollama 或远程 API → 人工检查结果",
+      "evidence_url": "https://docs.openwebui.com/getting-started/quick-start/connect-a-provider/",
+      "command": "先按官方 Quickstart 运行 Open WebUI 与 Ollama；在连接页增加本地地址；输入同一案例生成检查项，切换到云模型后重复并比较来源。 官方步骤：https://docs.openwebui.com/getting-started/quick-start/connect-a-provider/"
+    },
+    {
+      "rank": 17,
+      "name": "run-llama/llama_index",
+      "url": "https://github.com/run-llama/llama_index",
+      "status": "一手资料可见；整体未实测",
+      "summary": "事件式工作流的人审步骤有官方示例；需自建界面，完整多模型路由与故障恢复未验证。 局限：示例的人审事件不能单独证明模型超时、进程重启恢复或幂等。",
+      "version": "GitHub main，未固定版本",
+      "scores": {
+        "business": 25,
+        "local_remote": 15,
+        "recovery": 10,
+        "maintenance": 8
+      },
+      "diagram": "脱敏案例 → 工作流 → 审核请求事件 → 人工回复事件 → 继续",
+      "evidence_url": "https://developers.llamaindex.ai/python/framework/understanding/agent/human_in_the_loop/",
+      "command": "按官方 human-in-the-loop 示例配置环境及模型密钥，将示例输入替换为脱敏案例，观察请求事件及人工反馈后的结果。 官方步骤：https://developers.llamaindex.ai/python/framework/understanding/agent/human_in_the_loop/"
+    },
+    {
+      "rank": 18,
+      "name": "microsoft/semantic-kernel",
+      "url": "https://github.com/microsoft/semantic-kernel",
+      "status": "一手资料可见；整体未实测",
+      "summary": "官方编排覆盖串行、并行及交接；需开发运行时与界面，断点恢复尚未核验。 局限：官方明确编排处于 experimental；模型凭证、成本、恢复、浏览器界面尚未验证。",
+      "version": "HEAD 6a592c298bfb1d6ea46e9ad485bc53ac874c83b8；官方编排文档 last updated 2025-07-22",
+      "scores": {
+        "business": 25,
+        "local_remote": 16,
+        "recovery": 9,
+        "maintenance": 7
+      },
+      "diagram": "脱敏案例 → SequentialOrchestration → 提取 Agent → 写作 Agent → 检查 Agent",
+      "evidence_url": "https://learn.microsoft.com/en-us/semantic-kernel/frameworks/agent/agent-orchestration/sequential",
+      "command": "参照官方 Sequential Agent Orchestration 的 Python 示例设置模型服务，把 product description 换成脱敏案例，核验各 agent 输出及最终结果。 官方步骤：https://learn.microsoft.com/en-us/semantic-kernel/frameworks/agent/agent-orchestration/sequential"
+    },
+    {
+      "rank": 19,
+      "name": "lobehub/lobehub",
+      "url": "https://github.com/lobehub/lobehub",
+      "status": "一手资料可见；整体未实测",
+      "summary": "官方文档说明可在 LobeHub 连接 Ollama；工作流交接与恢复仍需核验。 局限：暂无法确认所用部署版本的工作流、代理协同和中断恢复。",
+      "version": "GitHub 默认分支，未锁定提交；本轮 API 限流",
+      "scores": {
+        "business": 24,
+        "local_remote": 22,
+        "recovery": 5,
+        "maintenance": 5
+      },
+      "diagram": "脱敏案例 → LobeHub → Ollama 本地模型 → 审阅",
+      "evidence_url": "https://landing-staging.lobehub.com/en/docs/usage/providers/ollama",
+      "command": "按照官方 Ollama 连接文档，在设置中添加本地 Ollama，选择已运行模型，输入脱敏案例并检视生成内容。 官方步骤：https://landing-staging.lobehub.com/en/docs/usage/providers/ollama"
+    },
+    {
+      "rank": 20,
+      "name": "agentscope-ai/agentscope",
+      "url": "https://github.com/agentscope-ai/agentscope",
+      "status": "一手资料可见；整体未实测",
+      "summary": "官方 Pipeline 提供多 Agent 链接语法，其他关键能力尚未验证。 局限：Pipeline 是多智能体编排语法糖，不证明持久恢复或真实桌面界面。",
+      "version": "HEAD 64e1ac65338a71e6f115461d03938d3eca522dbf；教程未锁定版本",
+      "scores": {
+        "business": 24,
+        "local_remote": 15,
+        "recovery": 7,
+        "maintenance": 7
+      },
+      "diagram": "脱敏案例 → Agent A → Pipeline → Agent B → 输出",
+      "evidence_url": "https://doc.agentscope.io/tutorial/task_pipeline.html",
+      "command": "按官方 Pipeline 教程安装 AgentScope 并执行代码，将输入替换为脱敏案例，检查两次输出的交接次序。 官方步骤：https://doc.agentscope.io/tutorial/task_pipeline.html"
+    }
+  ]
+}
